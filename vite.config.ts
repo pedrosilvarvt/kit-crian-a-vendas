@@ -19,18 +19,60 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
         },
       },
+      // Removes unreferenced files (old exported HTML/JS/CSS and unused thumbnails)
+      // from dist/assets/aistudio so production deploys on Vercel stay small and clean.
+      {
+        name: 'prune-unused-aistudio-assets',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distAssetsDir = path.resolve(import.meta.dirname, 'dist/assets/aistudio');
+          if (!fs.existsSync(distAssetsDir)) {
+            return;
+          }
+          const referenced = new Set<string>();
+          const scanFile = (filePath: string) => {
+            const content = fs.readFileSync(filePath, 'utf8');
+            for (const match of content.matchAll(/\/assets\/aistudio\/([^"'`\s)]+)/g)) {
+              referenced.add(match[1]);
+            }
+          };
+          const scanDir = (dir: string) => {
+            for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+              const fullPath = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                scanDir(fullPath);
+              } else if (/\.(ts|tsx|js|jsx|html|css)$/.test(entry.name)) {
+                scanFile(fullPath);
+              }
+            }
+          };
+          scanDir(path.resolve(import.meta.dirname, 'src'));
+          const indexPath = path.resolve(import.meta.dirname, 'index.html');
+          if (fs.existsSync(indexPath)) {
+            scanFile(indexPath);
+          }
+          for (const file of fs.readdirSync(distAssetsDir)) {
+            if (!referenced.has(file)) {
+              fs.rmSync(path.join(distAssetsDir, file), {force: true, recursive: true});
+            }
+          }
+        },
+      },
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {

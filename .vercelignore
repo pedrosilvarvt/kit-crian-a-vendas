@@ -1,0 +1,6 @@
+.aistudio
+metadata.json
+*.log
+.env.local
+.env.*.local
+.DS_Store
