@@ -30,7 +30,7 @@ export const ASSETS = {
   footerSecuritySeal: '/assets/aistudio/garantia-360-slim_b7d65462.png',
 } as const;
 
-export const CHECKOUT_BASE_URL = 'https://pay.atividadescursiva.com/combo-de-caligrafia';
+export const CHECKOUT_BASE_URL = 'https://app.ephra.io/checkout/v2/8s1k1n63';
 export const WHATSAPP_URL = 'https://wa.link/8fze64';
 
 export function buildCheckoutUrl(): string {
