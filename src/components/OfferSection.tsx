@@ -6,6 +6,7 @@ import {
   OFFER_INCLUDED_ITEMS,
   buildCheckoutUrl,
 } from '../data/kitData';
+import { trackAddToCart } from '../lib/metaPixel';
 
 const COUNTDOWN_STORAGE_KEY = 'kit_caligrafia_offer_deadline';
 const INITIAL_DURATION_MS = (2 * 3600 + 47 * 60 + 19) * 1000; // 02h 47m 19s
@@ -210,6 +211,7 @@ export function OfferSection() {
               href={checkoutHref}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={trackAddToCart}
               className="inline-flex w-full max-w-[420px] items-center justify-center rounded-[6px] px-6 py-4 text-center text-[26px] font-semibold tracking-wide text-white shadow-md transition-transform duration-150 hover:scale-[1.02] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168D1F] sm:text-[36px]"
               style={{
                 backgroundImage: 'linear-gradient(180deg, #1FB826 88%, #168D1F 100%)',
